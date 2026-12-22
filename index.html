@@ -46,37 +46,65 @@
     </div>
   </main>
   <script>
-    const slides = [
-      ["images/image-1.jpg", "Behind the scenes filming"],
-      ["images/image-2.jpg", "A group of mothers"],
-      ["images/image-4.jpg", "A teacher"],
-      ["images/image-5.jpg", "group of parents"]
-      ["images/image-3.jpg", "gang graffiti"],
-    ];
-    let current = 0;
-    const image = document.getElementById("slide");
-    const count = document.getElementById("count");
-    const dots = [...document.querySelectorAll(".dot")];
-    function show(index) {
-      current = (index + slides.length) % slides.length;
-      image.src = slides[current][0];
-      image.alt = slides[current][1];
-      count.textContent = `${String(current + 1).padStart(2,"0")} / 05`;
-      dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === current)));
-    }
-    document.querySelector(".prev").addEventListener("click", () => show(current - 1));
-    document.querySelector(".next").addEventListener("click", () => show(current + 1));
-    dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
-    document.addEventListener("keydown", event => {
-      if (event.key === "ArrowLeft") show(current - 1);
-      if (event.key === "ArrowRight") show(current + 1);
-    });
-    let startX = 0;
-    image.addEventListener("touchstart", event => { startX = event.changedTouches[0].screenX; }, {passive:true});
-    image.addEventListener("touchend", event => {
-      const delta = event.changedTouches[0].screenX - startX;
-      if (Math.abs(delta) > 45) show(current + (delta < 0 ? 1 : -1));
-    }, {passive:true});
+const slides = [
+  ["images/image-1.jpg", "Behind the scenes filming"],
+  ["images/image-2.jpg", "A group of mothers"],
+  ["images/image-3.jpg", "School exterior with graffiti"],
+  ["images/image-4.jpg", "A teacher speaking with a student"],
+  ["images/image-5.jpg", "Group of parents and students"]
+];
+
+let current = 0;
+
+const image = document.getElementById("slide");
+const count = document.getElementById("count");
+const dots = [...document.querySelectorAll(".dot")];
+
+function show(index) {
+  current = (index + slides.length) % slides.length;
+
+  image.src = slides[current][0];
+  image.alt = slides[current][1];
+
+  count.textContent =
+    `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+
+  dots.forEach((dot, i) => {
+    dot.setAttribute("aria-current", String(i === current));
+  });
+}
+
+document.querySelector(".prev").addEventListener("click", () => {
+  show(current - 1);
+});
+
+document.querySelector(".next").addEventListener("click", () => {
+  show(current + 1);
+});
+
+dots.forEach((dot, i) => {
+  dot.addEventListener("click", () => show(i));
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft") show(current - 1);
+  if (event.key === "ArrowRight") show(current + 1);
+});
+
+// Touch navigation for mobile
+let startX = 0;
+
+image.addEventListener("touchstart", event => {
+  startX = event.changedTouches[0].screenX;
+}, { passive: true });
+
+image.addEventListener("touchend", event => {
+  const delta = event.changedTouches[0].screenX - startX;
+
+  if (Math.abs(delta) > 45) {
+    show(current + (delta < 0 ? 1 : -1));
+  }
+}, { passive: true });
   </script>
 </body>
 </html>
