@@ -16,14 +16,17 @@
       display:grid; place-items:center; font-size:24px; line-height:1; }
     .arrow:hover { background:#fff; }
     .prev { left:14px; } .next { right:14px; }
-    .meta { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:12px; }
-    .dots { display:flex; align-items:center; gap:7px; }
-    .dot { width:6px; height:6px; border:0; border-radius:50%; padding:0; background:#c8c8c8; cursor:pointer; }
-    .dot[aria-current="true"] { background:#252525; width:18px; border-radius:5px; }
-    .count { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+    .previews { display:flex; justify-content:center; align-items:center; gap:10px; padding-top:12px; }
+    .preview { display:block; width:72px; aspect-ratio:1; overflow:hidden; padding:0; border:0; border-radius:5px;
+      background:#eee; opacity:.72; cursor:pointer; transition:opacity .18s ease, outline-color .18s ease; }
+    .preview:hover { opacity:1; }
+    .preview[aria-current="true"] { opacity:1; outline:2px solid #252525; outline-offset:2px; }
+    .preview img { display:block; width:100%; height:100%; object-fit:cover; }
     @media (max-width:520px) {
       .arrow { width:34px; height:34px; font-size:20px; }
       .prev { left:8px; } .next { right:8px; }
+      .previews { gap:8px; padding-top:10px; }
+      .preview { width:min(18vw, 68px); border-radius:4px; }
     }
   </style>
 </head>
@@ -34,16 +37,7 @@
       <button class="arrow prev" type="button" aria-label="Previous image">&#8249;</button>
       <button class="arrow next" type="button" aria-label="Next image">&#8250;</button>
     </div>
-    <div class="meta">
-      <div class="dots" aria-label="Choose image">
-        <button class="dot" type="button" aria-label="Image 1" aria-current="true"></button>
-        <button class="dot" type="button" aria-label="Image 2" aria-current="false"></button>
-        <button class="dot" type="button" aria-label="Image 3" aria-current="false"></button>
-        <button class="dot" type="button" aria-label="Image 4" aria-current="false"></button>
-        <button class="dot" type="button" aria-label="Image 5" aria-current="false"></button>
-      </div>
-      <span class="count" id="count" aria-live="polite">01 / 05</span>
-    </div>
+    <div class="previews" id="previews" aria-label="Current image and following previews"></div>
   </main>
   <script>
 const slides = [
@@ -57,21 +51,34 @@ const slides = [
 let current = 0;
 
 const image = document.getElementById("slide");
-const count = document.getElementById("count");
-const dots = [...document.querySelectorAll(".dot")];
+const previews = document.getElementById("previews");
+
+function renderPreviews() {
+  previews.replaceChildren();
+
+  for (let offset = 0; offset < 3; offset++) {
+    const index = (current + offset) % slides.length;
+    const button = document.createElement("button");
+    const thumbnail = document.createElement("img");
+
+    button.className = "preview";
+    button.type = "button";
+    button.setAttribute("aria-label", "Show image " + (index + 1) + ": " + slides[index][1]);
+    button.setAttribute("aria-current", String(offset === 0));
+    thumbnail.src = slides[index][0];
+    thumbnail.alt = "";
+    thumbnail.loading = "lazy";
+    button.append(thumbnail);
+    button.addEventListener("click", () => show(index));
+    previews.append(button);
+  }
+}
 
 function show(index) {
   current = (index + slides.length) % slides.length;
-
   image.src = slides[current][0];
   image.alt = slides[current][1];
-
-  count.textContent =
-    `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
-
-  dots.forEach((dot, i) => {
-    dot.setAttribute("aria-current", String(i === current));
-  });
+  renderPreviews();
 }
 
 document.querySelector(".prev").addEventListener("click", () => {
@@ -80,10 +87,6 @@ document.querySelector(".prev").addEventListener("click", () => {
 
 document.querySelector(".next").addEventListener("click", () => {
   show(current + 1);
-});
-
-dots.forEach((dot, i) => {
-  dot.addEventListener("click", () => show(i));
 });
 
 document.addEventListener("keydown", event => {
@@ -105,6 +108,8 @@ image.addEventListener("touchend", event => {
     show(current + (delta < 0 ? 1 : -1));
   }
 }, { passive: true });
+
+renderPreviews();
   </script>
 </body>
 </html>
