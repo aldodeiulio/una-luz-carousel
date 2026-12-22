@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Una Luz en el Cerro — Image Carousel</title>
+  <style>
+    :root { color-scheme: light; --ink:#252525; --muted:#777; --line:#dedede; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; background:transparent; font-family:Arial, Helvetica, sans-serif; color:var(--ink); }
+    .carousel { width:100%; max-width:1100px; margin:0 auto; }
+    .stage { position:relative; width:100%; aspect-ratio:16 / 9; overflow:hidden; background:#eee; }
+    .stage img { display:block; width:100%; height:100%; object-fit:cover; }
+    .arrow { position:absolute; top:50%; transform:translateY(-50%); width:42px; height:42px;
+      border:0; border-radius:50%; background:rgba(255,255,255,.88); color:#222; cursor:pointer;
+      display:grid; place-items:center; font-size:24px; line-height:1; }
+    .arrow:hover { background:#fff; }
+    .prev { left:14px; } .next { right:14px; }
+    .meta { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:12px; }
+    .dots { display:flex; align-items:center; gap:7px; }
+    .dot { width:6px; height:6px; border:0; border-radius:50%; padding:0; background:#c8c8c8; cursor:pointer; }
+    .dot[aria-current="true"] { background:#252525; width:18px; border-radius:5px; }
+    .count { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+    @media (max-width:520px) {
+      .arrow { width:34px; height:34px; font-size:20px; }
+      .prev { left:8px; } .next { right:8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="carousel" aria-label="Una Luz en el Cerro photo carousel">
+    <div class="stage">
+      <img id="slide" src="images/image-1.jpg" alt="Behind the scenes filming inside a school office" fetchpriority="high">
+      <button class="arrow prev" type="button" aria-label="Previous image">&#8249;</button>
+      <button class="arrow next" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+    <div class="meta">
+      <div class="dots" aria-label="Choose image">
+        <button class="dot" type="button" aria-label="Image 1" aria-current="true"></button>
+        <button class="dot" type="button" aria-label="Image 2" aria-current="false"></button>
+        <button class="dot" type="button" aria-label="Image 3" aria-current="false"></button>
+        <button class="dot" type="button" aria-label="Image 4" aria-current="false"></button>
+        <button class="dot" type="button" aria-label="Image 5" aria-current="false"></button>
+      </div>
+      <span class="count" id="count" aria-live="polite">01 / 05</span>
+    </div>
+  </main>
+  <script>
+    const slides = [
+      ["images/image-1.jpg", "Behind the scenes filming inside a school office"],
+      ["images/image-2.jpg", "A group of women gathered outside the school"],
+      ["images/image-3.jpg", "Exterior wall of the school"],
+      ["images/image-4.jpg", "A teacher speaking with a student in a classroom"],
+      ["images/image-5.jpg", "A teacher addressing a group of parents and students"]
+    ];
+    let current = 0;
+    const image = document.getElementById("slide");
+    const count = document.getElementById("count");
+    const dots = [...document.querySelectorAll(".dot")];
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      image.src = slides[current][0];
+      image.alt = slides[current][1];
+      count.textContent = `${String(current + 1).padStart(2,"0")} / 05`;
+      dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === current)));
+    }
+    document.querySelector(".prev").addEventListener("click", () => show(current - 1));
+    document.querySelector(".next").addEventListener("click", () => show(current + 1));
+    dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft") show(current - 1);
+      if (event.key === "ArrowRight") show(current + 1);
+    });
+    let startX = 0;
+    image.addEventListener("touchstart", event => { startX = event.changedTouches[0].screenX; }, {passive:true});
+    image.addEventListener("touchend", event => {
+      const delta = event.changedTouches[0].screenX - startX;
+      if (Math.abs(delta) > 45) show(current + (delta < 0 ? 1 : -1));
+    }, {passive:true});
+  </script>
+</body>
+</html>
